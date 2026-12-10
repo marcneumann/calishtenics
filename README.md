@@ -19,14 +19,14 @@ python -m http.server 8000 --directory public
 
 ```bash
 docker compose up -d --build
-# → http://<server>:8080
+# → http://<server>:3123
 ```
 
 Alternativ ohne Compose:
 
 ```bash
 docker build -t start-strong .
-docker run -d --name start-strong --restart unless-stopped -p 8080:80 start-strong
+docker run -d --name start-strong --restart unless-stopped -p 3123:80 start-strong
 ```
 
 ### Fertiges Image aus GitHub
@@ -34,7 +34,7 @@ docker run -d --name start-strong --restart unless-stopped -p 8080:80 start-stro
 Der Workflow `.github/workflows/docker.yml` baut bei jedem Push auf `main` ein Image und legt es in die GitHub Container Registry:
 
 ```bash
-docker run -d --name start-strong --restart unless-stopped -p 8080:80 \
+docker run -d --name start-strong --restart unless-stopped -p 3123:80 \
   ghcr.io/<github-name>/calisthenics-app:latest
 ```
 

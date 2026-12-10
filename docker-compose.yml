@@ -8,4 +8,4 @@ services:
     container_name: start-strong
     restart: unless-stopped
     ports:
-      - "8080:80"   # Host-Port anpassen, falls 8080 schon belegt ist
+      - "3123:80"
