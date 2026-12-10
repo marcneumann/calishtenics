@@ -1,0 +1,13 @@
+{
+  "name": "Start Strong – Calisthenics für Einsteiger",
+  "short_name": "Start Strong",
+  "description": "12 Wochen Calisthenics von 0 auf 100 – ohne Geräte, Schritt für Schritt.",
+  "lang": "de",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#1f7a6d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

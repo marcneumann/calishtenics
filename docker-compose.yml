@@ -1,0 +1,11 @@
+services:
+  start-strong:
+    # Lokal bauen:
+    build: .
+    # Oder fertiges Image aus der GitHub Container Registry verwenden
+    # (Benutzername/Repo anpassen, dann "build: ." auskommentieren):
+    # image: ghcr.io/DEIN-GITHUB-NAME/calisthenics-app:latest
+    container_name: start-strong
+    restart: unless-stopped
+    ports:
+      - "8080:80"   # Host-Port anpassen, falls 8080 schon belegt ist
