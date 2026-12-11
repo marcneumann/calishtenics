@@ -61,9 +61,11 @@
 
   function mix(A, B, k) {
     const m = (x, y) => x + (y - x) * k, mv = (u, v) => u.map((e, i) => m(e, v[i]));
+    // Winkel immer auf dem kürzesten Weg mischen (sonst schwingt z. B. 0° → 270° über 135°)
+    const ma = (x, y) => x + (((y - x + 540) % 360) - 180) * k, mva = (u, v) => u.map((e, i) => ma(e, v[i]));
     const ra = resolve(A), rb = resolve(B);
-    const t = m(A.t, B.t), h = m(A.h, B.h);
-    const limbAng = n => mv(ra[n], rb[n]);
+    const t = ma(A.t, B.t), h = ma(A.h, B.h);
+    const limbAng = n => mva(ra[n], rb[n]);
     const legs = { leg: limbAng('leg'), leg2: limbAng('leg2') };
     let hip;
     if (A.pin && B.pin && A.leg.a && B.leg.a) {
@@ -108,7 +110,7 @@
 
   /* ---------- Posen ---------- */
   const F = {};
-  const def = (k, props, a, b) => { F[k] = { props, a: norm(a), b: norm(b) }; };
+  const def = (k, props, a, b, mids) => { F[k] = { props, a: norm(a), b: norm(b), frames: [norm(a), ...(mids || []).map(norm), norm(b)] }; };
 
   // Drücken
   def('push:0', wall, { pin: { j: 'A', at: [125, 119] }, t: 68, hand: [197, 31] }, { pin: { j: 'A', at: [125, 119] }, t: 55, hand: [197, 31] });
@@ -125,8 +127,11 @@
   def('pull:4', bar, { hip: [150, 94], t: 90, leg: [270, 160], hand: [158, 19], ab: -1 }, { hip: [150, 60], t: 90, leg: [270, 160], hand: [158, 19], ab: -1 });
 
   // Beine
-  def('squat:0', chair, { pin: { j: 'A', at: [120, 119] }, t: 80, leg: [0, 270], arm: [0, 0] }, { pin: { j: 'A', at: [120, 119] }, t: 90, leg: [270, 270], arm: [0, 0] });
-  def('squat:1', '', { pin: { j: 'A', at: [110, 119] }, t: 90, leg: [270, 270], arm: [0, 0] }, { pin: { j: 'A', at: [110, 119] }, t: 55, leg: [-10, 250], arm: [0, 0] });
+  def('squat:0', chair,
+    { pin: { j: 'A', at: [120, 119] }, t: 78, leg: [0, -100], arm: [0, 0] },
+    { pin: { j: 'A', at: [120, 119] }, t: 90, leg: [-90, -90], arm: [0, 0] },
+    [{ pin: { j: 'A', at: [120, 119] }, t: 42, leg: [-32, -95], arm: [10, 10] }]);
+  def('squat:1', '', { pin: { j: 'A', at: [110, 119] }, t: 90, leg: [-90, -90], arm: [0, 0] }, { pin: { j: 'A', at: [110, 119] }, t: 55, leg: [-10, 250], arm: [0, 0] });
   def('squat:2', '', { pin: { j: 'A', at: [110, 119] }, t: 90, leg: [270, 270], leg2: [270, 270] }, { pin: { j: 'A', at: [110, 119] }, t: 90, leg: [-5, 270], leg2: [250, 190] });
   def('squat:3', stool, { hip: [136, 66], t: 88, foot: [150, 119], lb: 1, foot2: [92, 94], lb2: 1 }, { hip: [122, 92], t: 78, foot: [150, 119], lb: 1, foot2: [92, 94], lb2: 1 });
   def('squat:4', frame, { hip: [125, 63], t: 90, foot: [125, 119], lb: 1, leg2: [-35, -35], hand: [158, 38] }, { hip: [104, 96], t: 55, foot: [125, 119], lb: 1, leg2: [2, 2], hand: [158, 54] });
@@ -165,13 +170,18 @@
     </svg>`;
   }
 
+  function poseAt(fx, k) {
+    const n = fx.frames.length - 1, x = clamp(k, 0, 1) * n, i = Math.min(n - 1, Math.floor(x));
+    return mix(fx.frames[i], fx.frames[i + 1], x - i);
+  }
+
   function paint(svg, k) {
     const fx = F[svg.dataset.fx]; if (!fx) return;
     const els = svg._e || (svg._e = {
       fl: svg.querySelector('.fl'), fa: svg.querySelector('.fa'), ff: svg.querySelector('.ff'), to: svg.querySelector('.to'),
       nl: svg.querySelector('.nl'), nf: svg.querySelector('.nf'), na: svg.querySelector('.na'), hd: svg.querySelector('.hd')
     });
-    const J = joints(mix(fx.a, fx.b, k));
+    const J = joints(poseAt(fx, k));
     els.fl.setAttribute('points', pts(J.hip, J.K2, J.A2));
     els.fa.setAttribute('points', pts(J.neck, J.E2, J.W2));
     els.ff.setAttribute('x1', f1(J.A2[0])); els.ff.setAttribute('y1', f1(J.A2[1])); els.ff.setAttribute('x2', f1(J.F2[0])); els.ff.setAttribute('y2', f1(J.F2[1]));
@@ -202,8 +212,15 @@
 
   window.Fig = {
     has: key => !!F[key],
+    pose: (key, k) => { const fx = F[key]; return fx ? joints(poseAt(fx, k)) : null; },
+    phase,
     keys: () => Object.keys(F),
-    html(key) { if (!F[key]) return ''; if (!raf) raf = requestAnimationFrame(loop); return `<div class="figwrap">${svgFor(key)}</div>`; },
+    html(key) {
+      if (!F[key]) return '';
+      if (!raf) raf = requestAnimationFrame(loop);
+      const is3d = localStorage.getItem('ss-3d') !== '0';
+      return `<div class="figwrap" data-fx="${key}">${svgFor(key)}<button type="button" class="f-toggle" data-act="toggle3d" aria-label="Zwischen 2D und 3D wechseln">${is3d ? '2D' : '3D'}</button></div>`;
+    },
     // Für die Vorschau: statisch an Position k
     static(key, k) { const d = document.createElement('div'); d.innerHTML = svgFor(key); const s = d.firstChild; s.dataset.k = k; paint(s, k); return s.outerHTML; },
     start() { if (!raf) raf = requestAnimationFrame(loop); }

@@ -364,6 +364,7 @@ function renderRun() {
     }
   }
   $app.innerHTML = `<div class="run">${topbar()}${body}</div>`;
+  mount3d($app.querySelector('.figwrap'));
   tick();
 }
 
@@ -425,11 +426,40 @@ function finishWorkout() {
   render();
 }
 
+/* ---------- 3D-Ansicht (wird erst bei Bedarf geladen) ---------- */
+let v3 = null;
+const pref3d = () => localStorage.getItem('ss-3d') !== '0';
+async function mount3d(box) {
+  if (!box || !pref3d()) return;
+  try {
+    v3 = v3 || await import('./viewer3d.js');
+    if (!box.isConnected) return;
+    v3.mount(box, box.dataset.fx);
+    const b = box.querySelector('.f-toggle'); if (b) b.textContent = '2D';
+  } catch (e) { console.warn('3D nicht verfügbar:', e); box.classList.remove('is3d'); }
+}
+function toggle3d(box) {
+  const on = !pref3d();
+  try { localStorage.setItem('ss-3d', on ? '1' : '0'); } catch (e) { /* ignore */ }
+  const b = box.querySelector('.f-toggle');
+  if (on) mount3d(box);
+  else { if (v3) v3.unmount(box); if (b) b.textContent = '3D'; }
+  if (b && on) b.textContent = '2D';
+}
+// Bibliothek: Figur im geöffneten Eintrag in 3D zeigen
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d.matches || !d.matches('details.step')) return;
+  const box = d.querySelector('.figwrap');
+  if (d.open) mount3d(box); else if (v3 && box) v3.unmount(box);
+}, true);
+
 /* ---------- Events ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, v = b.dataset.v;
   switch (act) {
+    case 'toggle3d': toggle3d(b.closest('.figwrap')); break;
     case 'choose': onboardChoice = v; render(); break;
     case 'begin':
       state.started = true;

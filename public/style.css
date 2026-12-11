@@ -142,3 +142,11 @@ nav.tabs button.on{color:var(--accent)}
 .figwrap{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:6px 0 12px;padding:4px 6px;border:1px solid var(--line)}
 .figwrap svg{display:block;width:100%;height:auto;max-height:190px}
 .step .body .figwrap{margin:4px 0 10px 0;margin-left:-40px}
+
+.figwrap{position:relative}
+.figwrap.is3d svg.fig{display:none}
+.figwrap canvas{display:block;width:100%;height:270px;border-radius:12px;background:linear-gradient(#fbf9f5,#ece6da);cursor:grab}
+.figwrap canvas:active{cursor:grabbing}
+.f-toggle{position:absolute;top:8px;right:8px;border:0;border-radius:99px;padding:5px 11px;font-size:.78rem;font-weight:800;background:var(--accent-l);color:var(--accent-d);cursor:pointer;z-index:2}
+.f-toggle:hover{background:#c9e4de}
+.figwrap.is3d{padding:0;overflow:hidden}
