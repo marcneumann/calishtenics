@@ -2,6 +2,7 @@
 
 Eine kleine, anfängerfreundliche Web-App: **12 Wochen, 3 Einheiten pro Woche, ohne Geräte** – von 0 auf 100.
 
+- Animierte Übungsfiguren (Start↔Ende als Schleife) in Training und Bibliothek
 - Geführtes Training mit Anleitung, Satz-Tracking, Pausen- und Halte-Timer
 - Jede Übung hat Stufen (z. B. Wand-Liegestütze → Liegestütze). Nach jeder Übung gibst du Feedback („zu leicht / passt / zu schwer"), die App passt die Stufe an
 - Plan-Übersicht, Übungsbibliothek, Fortschritt & Verlauf

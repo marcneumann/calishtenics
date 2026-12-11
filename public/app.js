@@ -270,7 +270,7 @@ function viewExercises() {
     L.levels.forEach((ex, i) => {
       const cls = i === lv ? 'here' : i < lv ? 'past' : '';
       out += `<details class="step ${cls}"><summary><span class="lv">${i < lv ? '✓' : i + 1}</span><div style="flex:1"><b>${ex.name}</b>${i === lv ? '<br><span class="pill">Du bist hier</span>' : ''}</div></summary>
-        <div class="body"><div class="muted small">Du brauchst: ${ex.equip}</div><ol>${ex.how.map(h => `<li>${h}</li>`).join('')}</ol>
+        <div class="body">${Fig.html(k + ':' + i)}<div class="muted small">Du brauchst: ${ex.equip}</div><ol>${ex.how.map(h => `<li>${h}</li>`).join('')}</ol>
         <div class="tip">💡 ${ex.tip}</div>
         ${i !== lv ? `<button class="btn small ghost" data-act="setlevel" data-k="${k}" data-v="${i}">Hier starten</button>` : ''}</div></details>`;
     });
@@ -340,13 +340,13 @@ function renderRun() {
     const head = `<div class="eyebrow">${L.icon} ${L.label} · Stufe ${lv + 1}/${L.levels.length}</div><h1>${ex.name}</h1>`;
     if (run.ph === 'work') {
       const isHold = ex.unit === 'hold';
-      body = `${head}<div class="big">${targetText(ex, info)}</div>
+      body = `${head}${Fig.html(step.key + ':' + lv)}<div class="big">${targetText(ex, info)}</div>
         <div class="muted">Satz ${run.set} von ${info.sets}</div><div class="setdots">${dots}</div>
         <div class="card"><b>So geht's</b><ol style="padding-left:18px;margin:8px 0 0">${ex.how.map(h => `<li style="margin-bottom:5px">${h}</li>`).join('')}</ol><div class="tip">💡 ${ex.tip}</div><span class="muted small">Du brauchst: ${ex.equip}</span></div>
         <div class="spacer"></div>
         <button class="btn warm" data-act="${isHold ? 'holdstart' : 'setdone'}">${isHold ? '⏱ Halten starten' : 'Satz geschafft ✓'}</button>`;
     } else if (run.ph === 'hold') {
-      body = `${head}<div class="center muted">Satz ${run.set} von ${info.sets} · Halte die Spannung</div>
+      body = `${head}${Fig.html(step.key + ':' + lv)}<div class="center muted">Satz ${run.set} von ${info.sets} · Halte die Spannung</div>
         ${timerHtml('hold')}<div class="center muted">Ruhig weiteratmen. Du schaffst das!</div><div class="spacer"></div>
         <button class="btn ghost" data-act="setdone">Fertig / Abbrechen</button>`;
     } else if (run.ph === 'rest') {

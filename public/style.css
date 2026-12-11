@@ -137,3 +137,8 @@ nav.tabs button.on{color:var(--accent)}
 .opt b{display:block}
 .opt.on{border-color:var(--accent);background:var(--accent-l)}
 .feat{display:flex;gap:10px;margin:0 0 8px;align-items:flex-start}
+
+/* Übungs-Figuren */
+.figwrap{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:6px 0 12px;padding:4px 6px;border:1px solid var(--line)}
+.figwrap svg{display:block;width:100%;height:auto;max-height:190px}
+.step .body .figwrap{margin:4px 0 10px 0;margin-left:-40px}
